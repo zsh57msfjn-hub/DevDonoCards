@@ -1,7 +1,9 @@
-// Cash out DMs: the game sends { status: "queued" | "paid", userId, name, display, amount, ... }.
-// Bloxlink finds the player's Discord account, then the bot DMs them.
+// Cash out DMs: the game sends { status: "queued" | "paid", userId, name, display, amount, discord?, ... }.
+// Finds the player's Discord account, then the bot DMs them:
+//   1. Bloxlink (if BLOXLINK_API_KEY is set and they're verified), else
+//   2. the Discord username they typed at cash out, looked up among DISCORD_GUILD_ID's members.
 //
-// Secrets: DISCORD_BOT_TOKEN, BLOXLINK_API_KEY, DISCORD_GUILD_ID (the server where players verify)
+// Secrets: DISCORD_BOT_TOKEN, DISCORD_GUILD_ID (your server), BLOXLINK_API_KEY (optional)
 // Locally: node dm.mjs event.json --dry   (prints the message, sends nothing)
 import { existsSync, readFileSync } from "node:fs";
 
@@ -22,7 +24,7 @@ function loadPayload() {
   if (event.client_payload) return event.client_payload;
   // "Run workflow" button: test DM to the user id typed in
   const inputs = event.inputs || {};
-  return { status: inputs.status || "queued", userId: Number(inputs.roblox_user_id), name: "test", amount: 1000 };
+  return { status: inputs.status || "queued", userId: Number(inputs.roblox_user_id) || 1, name: "test", amount: 1000, discord: inputs.discord_username || undefined };
 }
 
 const fmt = (n) => Math.floor(Number(n) || 0).toLocaleString("en-US");
@@ -81,12 +83,12 @@ async function discordIdFor(robloxId) {
   return null;
 }
 
-async function discord(path, body) {
+async function discord(path, body, method = "POST") {
   for (let attempt = 1; attempt <= 4; attempt++) {
     const res = await fetch(`${DISCORD_API}${path}`, {
-      method: "POST",
+      method,
       headers: { Authorization: `Bot ${DISCORD_BOT_TOKEN}`, "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
     if (res.status === 429) {
       const wait = (await res.json().catch(() => ({}))).retry_after || 1;
@@ -97,6 +99,26 @@ async function discord(path, body) {
     return { ok: res.ok, status: res.status, data };
   }
   return { ok: false, status: 429, data: {} };
+}
+
+// typed Discord username (or numeric id) -> Discord user id, if they're a member of DISCORD_GUILD_ID
+async function discordIdFromName(typed) {
+  const name = String(typed).trim().replace(/^@/, "").toLowerCase();
+  if (/^\d{17,20}$/.test(name)) return name;
+  const res = await discord(`/guilds/${DISCORD_GUILD_ID}/members/search?query=${encodeURIComponent(name)}&limit=25`, undefined, "GET");
+  if (!res.ok) {
+    if (res.status === 401) throw new Error("Discord refused the bot token (401)");
+    warn(`Couldn't search the server's members for "${name}": ${res.status} ${JSON.stringify(res.data)} (is the bot in the server, with Server Members Intent on?)`);
+    return null;
+  }
+  const members = Array.isArray(res.data) ? res.data : [];
+  const exact = members.find((m) => (m.user?.username || "").toLowerCase() === name);
+  if (exact) return exact.user.id;
+  // their display name / nickname, only if exactly one member has it
+  const byDisplay = members.filter((m) => [m.nick, m.user?.global_name].some((n) => (n || "").toLowerCase() === name));
+  if (byDisplay.length === 1) return byDisplay[0].user.id;
+  warn(`No member named "${name}" in the server (typed at cash out)`);
+  return null;
 }
 
 const p = loadPayload() || {};
@@ -110,14 +132,19 @@ if (dry) {
   console.log(JSON.stringify(msg, null, 2));
   process.exit(0);
 }
-const missing = ["DISCORD_BOT_TOKEN", "BLOXLINK_API_KEY", "DISCORD_GUILD_ID"].filter((k) => !process.env[k]);
+const missing = ["DISCORD_BOT_TOKEN", "DISCORD_GUILD_ID"].filter((k) => !process.env[k]);
 if (missing.length) {
   console.error(`Missing repo secrets: ${missing.join(", ")}`);
   process.exit(1);
 }
 
-const discordId = await discordIdFor(robloxId);
-if (!discordId) process.exit(0);
+let discordId = null;
+if (BLOXLINK_API_KEY) discordId = await discordIdFor(robloxId);
+if (!discordId && p.discord) discordId = await discordIdFromName(p.discord);
+if (!discordId) {
+  if (!BLOXLINK_API_KEY && !p.discord) warn(`${p.name} (${robloxId}) didn't type a Discord username, and there's no Bloxlink key`);
+  process.exit(0);
+}
 
 const dm = await discord("/users/@me/channels", { recipient_id: discordId });
 if (!dm.ok) {

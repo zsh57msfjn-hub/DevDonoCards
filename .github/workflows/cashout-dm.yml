@@ -7,9 +7,12 @@ on:
   # "Run workflow" button: DM yourself a test message
   workflow_dispatch:
     inputs:
+      discord_username:
+        description: Discord username to DM (must be in your server)
+        required: false
       roblox_user_id:
-        description: Roblox user id to DM (must be verified with Bloxlink in your server)
-        required: true
+        description: Roblox user id (used with Bloxlink, if you have a key)
+        required: false
       status:
         description: Which message
         type: choice

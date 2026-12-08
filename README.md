@@ -77,14 +77,19 @@ When a player cashes out, the bot DMs them on Discord: "Your payout has been add
 When an admin approves it: "Your Robux has been paid out!". (`dm.mjs`, `.github/workflows/cashout-dm.yml`;
 in the game: `CashoutDiscordDM`, called from `CashoutQueue.Add` and the Approve button in `CashoutAdminService`.)
 
-The player's Discord account is found through Bloxlink, so they must be verified with Bloxlink in your
-server, share that server with the bot, and allow DMs from server members. If any of that isn't true the
-run shows a yellow warning and nothing is sent (the cash out itself is never affected).
+The bot finds the player's Discord account one of two ways:
+1. **Bloxlink** (if the `BLOXLINK_API_KEY` secret is set and they verified with Bloxlink in your server)
+2. **The Discord username they typed** in the cash out panel (a box under the gamepass ID). The box only
+   shows for players Roblox allows to see Discord references (PolicyService, usually 13+). The name is
+   remembered for their next cash out and is never shown to other players.
+
+They must be in your server and allow DMs from server members. If the bot can't find or DM them, the run
+shows a yellow warning and nothing is sent (the cash out itself is never affected).
 
 Setup:
 1. Discord Developer Portal (discord.com/developers/applications) > New Application > Bot > Reset Token, copy it.
+   On the same Bot page turn on **Server Members Intent** (needed to find typed usernames).
    OAuth2 > URL Generator > scope `bot` (no permissions needed) > open the link and add the bot to your server.
-2. Bloxlink dashboard > your server > API key (server key), copy it.
-3. Discord: right-click your server icon > Copy Server ID (turn on Developer Mode in Settings > Advanced if you don't see it).
-4. Repo secrets: `DISCORD_BOT_TOKEN`, `BLOXLINK_API_KEY`, `DISCORD_GUILD_ID`.
-5. Test: Actions > Cash out DM > Run workflow, enter your own Roblox user id.
+2. Discord: right-click your server icon > Copy Server ID (turn on Developer Mode in Settings > Advanced if you don't see it).
+3. Repo secrets: `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`, and later (optional) `BLOXLINK_API_KEY`.
+4. Test: Actions > Cash out DM > Run workflow, enter your own Discord username.

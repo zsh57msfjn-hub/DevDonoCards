@@ -1,0 +1,36 @@
+name: Cash out DM
+
+on:
+  # sent by the game when a cash out is queued and when it's paid out
+  repository_dispatch:
+    types: [cashout]
+  # "Run workflow" button: DM yourself a test message
+  workflow_dispatch:
+    inputs:
+      roblox_user_id:
+        description: Roblox user id to DM (must be verified with Bloxlink in your server)
+        required: true
+      status:
+        description: Which message
+        type: choice
+        options: [queued, paid]
+        default: queued
+
+permissions:
+  contents: read
+
+jobs:
+  dm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: DM the player on Discord
+        run: node dm.mjs
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          BLOXLINK_API_KEY: ${{ secrets.BLOXLINK_API_KEY }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}

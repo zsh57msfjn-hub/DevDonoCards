@@ -70,3 +70,21 @@ into one card ("×6 donations").
 node render.mjs sample.json --out out
 ```
 Needs Node 18+ and Chrome or Edge (or set `CHROME_PATH`).
+
+## Cash out DMs
+
+When a player cashes out, the bot DMs them on Discord: "Your payout has been added to the queue".
+When an admin approves it: "Your Robux has been paid out!". (`dm.mjs`, `.github/workflows/cashout-dm.yml`;
+in the game: `CashoutDiscordDM`, called from `CashoutQueue.Add` and the Approve button in `CashoutAdminService`.)
+
+The player's Discord account is found through Bloxlink, so they must be verified with Bloxlink in your
+server, share that server with the bot, and allow DMs from server members. If any of that isn't true the
+run shows a yellow warning and nothing is sent (the cash out itself is never affected).
+
+Setup:
+1. Discord Developer Portal (discord.com/developers/applications) > New Application > Bot > Reset Token, copy it.
+   OAuth2 > URL Generator > scope `bot` (no permissions needed) > open the link and add the bot to your server.
+2. Bloxlink dashboard > your server > API key (server key), copy it.
+3. Discord: right-click your server icon > Copy Server ID (turn on Developer Mode in Settings > Advanced if you don't see it).
+4. Repo secrets: `DISCORD_BOT_TOKEN`, `BLOXLINK_API_KEY`, `DISCORD_GUILD_ID`.
+5. Test: Actions > Cash out DM > Run workflow, enter your own Roblox user id.

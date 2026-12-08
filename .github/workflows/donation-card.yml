@@ -1,0 +1,26 @@
+name: Donation card
+
+on:
+  # sent by the game's DiscordDonationFeed script
+  repository_dispatch:
+    types: [donation]
+  # "Run workflow" button: posts the sample cards, to test the Discord webhook
+  workflow_dispatch:
+
+# no concurrency group on purpose: it would cancel waiting runs and drop donations
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Draw cards and post to Discord
+        run: node render.mjs
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

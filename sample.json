@@ -1,0 +1,8 @@
+{
+  "donations": [
+    { "donor": { "id": 1, "name": "Roblox", "display": "Roblox", "verified": true }, "receiver": { "id": 156, "name": "builderman", "display": "builderman" }, "amount": 25, "count": 1, "kind": "wallet", "t": 1796745600 },
+    { "donor": { "id": 156, "name": "builderman", "display": "builderman" }, "receiver": { "id": 1, "name": "Roblox", "display": "Roblox", "verified": true }, "amount": 250, "count": 1, "kind": "plus", "t": 1796745600 },
+    { "donor": { "id": 1, "name": "Roblox", "display": "Roblox" }, "receiver": { "id": 0, "name": "AVeryLongUsername_12345", "display": "Super Duper Long Name" }, "amount": 15000, "count": 6, "kind": "wallet", "t": 1796745600 },
+    { "donor": { "id": 156, "name": "builderman", "display": "builderman" }, "receiver": { "id": 1, "name": "Roblox", "display": "Roblox" }, "amount": 1000000, "count": 1, "kind": "gift", "t": 1796745600 }
+  ]
+}

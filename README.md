@@ -28,7 +28,16 @@ In GitHub: repo > Settings > Secrets and variables > Actions > New repository se
 - Name: `DISCORD_WEBHOOK_URL`
 - Value: the webhook URL
 
-Test it: repo > Actions > Donation card > Run workflow. The 4 sample cards should appear in Discord.
+Cards go to a different channel by amount. Add one webhook per channel as its own secret:
+
+| Secret | Donations |
+|---|---|
+| `DISCORD_WEBHOOK_URL` | 1–100 R$ (also used for any range whose secret is missing) |
+| `DISCORD_WEBHOOK_URL_101` | 101–1,000 R$ |
+| `DISCORD_WEBHOOK_URL_1001` | 1,001+ R$ |
+
+Test it: repo > Actions > Donation card > Run workflow. The 4 sample cards (R$25, 250, 15,000, 1,000,000)
+should land in their channels.
 
 ### 3. GitHub token for the game
 GitHub > Settings > Developer settings > Fine-grained tokens > Generate new token

@@ -141,12 +141,34 @@ for (const [i, d] of donations.entries()) {
   console.log(`card ${i}: ${d.donor?.name} -> ${d.receiver?.name} R$${d.amount} (${file})`);
 }
 
-const webhook = process.env.DISCORD_WEBHOOK_URL;
-if (!webhook || outIndex >= 0) {
-  console.log(webhook ? "--out given, not posting" : "DISCORD_WEBHOOK_URL not set, not posting");
+// which channel each card goes to, by amount (a missing secret falls back to DISCORD_WEBHOOK_URL)
+const ROUTES = [
+  { min: 1001, label: "1001+", env: "DISCORD_WEBHOOK_URL_1001" },
+  { min: 101, label: "101-1000", env: "DISCORD_WEBHOOK_URL_101" },
+  { min: 0, label: "1-100", env: "DISCORD_WEBHOOK_URL" },
+];
+function webhookFor(amount) {
+  const route = ROUTES.find((r) => amount >= r.min);
+  return { label: route.label, url: process.env[route.env] || process.env.DISCORD_WEBHOOK_URL };
+}
+
+if (outIndex >= 0) {
+  console.log("--out given, not posting");
 } else {
-  for (let i = 0; i < cards.length; i += MAX_CARDS) {
-    await postToDiscord(webhook, cards.slice(i, i + MAX_CARDS));
+  const groups = new Map(); // url -> { label, cards }
+  for (const card of cards) {
+    const { label, url } = webhookFor(Number(card.amount) || 0);
+    if (!url) {
+      console.log(`No webhook for R$${card.amount} (${label}), skipped`);
+      continue;
+    }
+    if (!groups.has(url)) groups.set(url, { label, cards: [] });
+    groups.get(url).cards.push(card);
   }
-  console.log(`Posted ${cards.length} card(s) to Discord`);
+  for (const [url, group] of groups) {
+    for (let i = 0; i < group.cards.length; i += MAX_CARDS) {
+      await postToDiscord(url, group.cards.slice(i, i + MAX_CARDS));
+    }
+    console.log(`Posted ${group.cards.length} card(s) to the ${group.label} channel`);
+  }
 }

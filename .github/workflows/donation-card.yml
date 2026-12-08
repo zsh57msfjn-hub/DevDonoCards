@@ -23,4 +23,6 @@ jobs:
       - name: Draw cards and post to Discord
         run: node render.mjs
         env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }} # 1-100 R$ (and fallback)
+          DISCORD_WEBHOOK_URL_101: ${{ secrets.DISCORD_WEBHOOK_URL_101 }} # 101-1,000 R$
+          DISCORD_WEBHOOK_URL_1001: ${{ secrets.DISCORD_WEBHOOK_URL_1001 }} # 1,001+ R$

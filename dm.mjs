@@ -37,7 +37,7 @@ function message(p) {
       embeds: [
         {
           title: "✅ Your Robux has been paid out!",
-          description: `Hey ${who}, your cash out of **R$ ${amount}** has been paid out. Thanks for playing!`,
+          description: `Hey ${who}, your cash out of **R$ ${amount}** has been sent to your Roblox account by group payout. Thanks for playing!`,
           color: 0x4ade80,
           fields: p.passId ? [{ name: "Gamepass", value: `${p.passName || "Gamepass"} (${p.passId})`, inline: true }] : [],
           footer: { text: "Donate a Dev" },
@@ -50,7 +50,7 @@ function message(p) {
     embeds: [
       {
         title: "⏳ Your payout has been added to the queue",
-        description: `Hey ${who}, your cash out of **R$ ${amount}** is in the queue.\nYou'll get another DM here when it's paid out.`,
+        description: `Hey ${who}, your cash out of **R$ ${amount}** is in the queue.\nIt's paid by group payout, you'll get another DM here when it's sent.`,
         color: 0x38bdf8,
         fields: p.passId ? [{ name: "Gamepass", value: `${p.passName || "Gamepass"} (${p.passId})`, inline: true }] : [],
         footer: { text: "Donate a Dev" },

@@ -73,13 +73,17 @@ Needs Node 18+ and Chrome or Edge (or set `CHROME_PATH`).
 
 ## Cash out DMs
 
+Cash outs are paid by **group payout** (no gamepass): the player enters an amount, and an admin sends
+it from the group's funds (Group > Revenue > Payouts). Roblox only allows group payouts to members who
+joined the group at least 14 days ago; the admin panels show that check.
+
 When a player cashes out, the bot DMs them on Discord: "Your payout has been added to the queue".
-When an admin approves it: "Your Robux has been paid out!". (`dm.mjs`, `.github/workflows/cashout-dm.yml`;
+When an admin approves it: "Your Robux has been paid out!" (sent by group payout). (`dm.mjs`, `.github/workflows/cashout-dm.yml`;
 in the game: `CashoutDiscordDM`, called from `CashoutQueue.Add` and the Approve button in `CashoutAdminService`.)
 
 The bot finds the player's Discord account one of two ways:
 1. **Bloxlink** (if the `BLOXLINK_API_KEY` secret is set and they verified with Bloxlink in your server)
-2. **The Discord username they typed** in the cash out panel (a box under the gamepass ID). The box only
+2. **The Discord username they typed** in the cash out panel (an optional box on the confirm screen). The box only
    shows for players Roblox allows to see Discord references (PolicyService, usually 13+). The name is
    remembered for their next cash out and is never shown to other players.
 
